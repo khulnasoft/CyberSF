@@ -18,11 +18,6 @@ import shutil
 from contextlib import suppress
 from typing import Iterable, Optional
 
-from rich import box
-from rich.style import Style
-from rich.table import Table
-from rich.text import Text
-
 from cybersf.console import console
 from cybersf.core.config import INSTALL_DIR
 from cybersf.core.prompt import get_prompt
@@ -106,46 +101,80 @@ def _prompt() -> object:
     return get_prompt()
 
 
+# Icon map for tools (lowercase tool name -> emoji)
+_TOOL_ICONS: dict[str, str] = {
+    "sqlmap": "💉",
+    "striker": "🎯",
+    "sublist3r": "🌐",
+    "sherlock": "🕵️",
+    "s3scanner": "☁️",
+    "gitgraber": "🐙",
+    "hydrarecon": "🐉",
+    "reconspider": "🕷️",
+    "secretfinder": "🔑",
+    "rang3r": "🔍",
+    "cmsmap": "🧩",
+    "nmap": "🗺️",
+    "bettercap": "📡",
+    "xsstrike": "❌",
+    "photon": "⚡",
+    "crawlbox": "🕸️",
+    "cupp": "🔐",
+    "cr3dov3r": "🕵️‍♂️",
+    "hash_buster": "🔓",
+    "changeme": "💥",
+    "traitor": "🐀",
+    "cuteit": "✂️",
+    "nuclei": "☢️",
+    "Host2IP": "🌐",
+    "Base64Decode": "🔤",
+    "SpawnShell": "🐚",
+    "SuggestTool": "💡",
+    "PrintContributors": "👥",
+}
+
+
+def _tool_icon(tool) -> str:
+    """Return an emoji icon for a tool, falling back to a generic one."""
+    name = str(tool).lower()
+    return _TOOL_ICONS.get(name, "🛠️")
+
+
 def tools_cli(name, tools, links=True):
-    """Render a tool table and let the user select one to run.
+    """Render a box-drawing tool menu and let the user select one to run.
 
-    Replaces the old recursive readline-based flow with a clack-style
-    select prompt. On non-TTY environments this falls back to built-in
-    ``input()`` via :class:`cybersf.core.prompt.InputPrompt`.
+    Replaces the old Rich table + questionary select with a single
+    box-drawing panel rendered through :mod:`cybersf.ui`. On a TTY this uses
+    questionary arrow-key navigation; off a TTY it falls back to numbered
+    input.
     """
-    prompt = _prompt()
+    from cybersf.ui import MenuItem, show_menu
 
-    table = Table(box=box.HEAVY_HEAD)
-    table.add_column("Name", style="red", no_wrap=True)
-    table.add_column("Description", style="magenta")
-    if links:
-        table.add_column("Link", no_wrap=True)
-
-    tools_dict = {}
-    for tool in tools:
-        tools_dict[str(tool)] = tool
-        args = [str(tool), tool.description]
-        if links:
-            text_link = Text(f"{tool.path}")
-            text_link.stylize(Style(link=f"https://github.com/{tool.path}"))
-            args.append(text_link)
-        table.add_row(*args)
-
-    console.print(table)
+    prompt = get_prompt()
 
     category = name.split(".")[-2]
-    options = list(tools_dict.keys()) + BACK_COMMANDS + ["exit"]
-    choice = prompt.select(
+
+    items = [MenuItem(str(tool), str(tool), icon=_tool_icon(tool)) for tool in tools]
+    items += [
+        MenuItem("◀️ Back", "__back__"),
+        MenuItem("↩️ Return", "__return__"),
+        MenuItem("❌ Exit", "__exit__"),
+    ]
+
+    choice = show_menu(
         f"Select a {category} tool",
-        options=options,
+        items,
+        include_cancel=False,
     )
 
-    if choice in BACK_COMMANDS:
+    if choice is None:
         return
-    if choice == "exit":
+    if choice == "__exit__":
         raise KeyboardInterrupt
+    if choice in ("__back__", "__return__"):
+        return
 
-    tool = tools_dict.get(choice)
+    tool = next((t for t in tools if str(t) == choice), None)
     if tool is None:
         # Defensive: should not happen with a select prompt.
         console.print(f"Command '{choice}' not found.", style="bold yellow")
