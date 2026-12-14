@@ -1,6 +1,22 @@
+"""Menu and tool-selection utilities for the CyberSF CLI.
+
+This module provides shared helpers for rendering tool tables, resolving
+module/tool names, and driving interactive selection through the
+:mod:`cybersf.core.prompt` layer (clack-style prompts on TTY, built-in
+``input()`` fallback otherwise).
+
+Legacy readline tab-completion helpers are retained for backwards
+compatibility (``cybersf.core.utilities`` and the catalog browser still
+reference them), but interactive flows now route through the prompt
+abstraction.
+"""
+
+from __future__ import annotations
+
 import os
 import shutil
-from typing import Iterable
+from contextlib import suppress
+from typing import Iterable, Optional
 
 from rich import box
 from rich.style import Style
@@ -9,11 +25,14 @@ from rich.text import Text
 
 from cybersf.console import console
 from cybersf.core.config import INSTALL_DIR
+from cybersf.core.prompt import get_prompt
 
 BACK_COMMANDS = ["back", "return"]
 
 
 class CommandCompleter:
+    """Legacy readline tab completer (retained for backwards compatibility)."""
+
     def __init__(self, options: Iterable[str]):
         self.options = sorted(options)
 
@@ -33,6 +52,7 @@ class CommandCompleter:
 
 
 def set_readline(items: Iterable[str]):
+    """Attach a readline tab completer (legacy; questionary handles its own nav)."""
     try:
         import readline
     except ImportError:
@@ -54,6 +74,7 @@ def clear_screen():
 
 
 def format_tools(tools):
+    """Format a tool list for display (truncated with ellipsis if long)."""
     cutoff = 5
     etc = False
     if len(tools) > cutoff:
@@ -69,16 +90,31 @@ def module_name(module):
     return module.__name__.split(".")[-1]
 
 
+def prompt_prefix(category: str) -> str:
+    """Return the interactive prompt prefix for a given category."""
+    return f"\ncybersf ~/{category}# "
+
+
 def prompt(path="", base_path="~"):
+    """Legacy prompt prefix (deprecated; use :func:`prompt_prefix`)."""
     encoded_path = os.path.join(base_path, path, "")
     return f"\ncybersf {encoded_path}# "
 
 
-def input_wait():
-    input("\nPress [ENTER] to continue... ")
+def _prompt() -> object:
+    """Return the active prompt implementation."""
+    return get_prompt()
 
 
 def tools_cli(name, tools, links=True):
+    """Render a tool table and let the user select one to run.
+
+    Replaces the old recursive readline-based flow with a clack-style
+    select prompt. On non-TTY environments this falls back to built-in
+    ``input()`` via :class:`cybersf.core.prompt.InputPrompt`.
+    """
+    prompt = _prompt()
+
     table = Table(box=box.HEAVY_HEAD)
     table.add_column("Name", style="red", no_wrap=True)
     table.add_column("Description", style="magenta")
@@ -96,47 +132,76 @@ def tools_cli(name, tools, links=True):
         table.add_row(*args)
 
     console.print(table)
-    console.print("back", style="command")
-    set_readline(list(tools_dict.keys()) + BACK_COMMANDS)
-    selected_tool = input(prompt(name.split(".")[-2])).strip()
-    if selected_tool not in tools_dict:
-        if selected_tool in BACK_COMMANDS:
-            return
-        if selected_tool == "exit":
-            raise KeyboardInterrupt
-        console.print("Invalid Command", style="bold yellow")
-        return tools_cli(name, tools, links)
-    tool = tools_dict.get(selected_tool)
+
+    category = name.split(".")[-2]
+    options = list(tools_dict.keys()) + BACK_COMMANDS + ["exit"]
+    choice = prompt.select(
+        f"Select a {category} tool",
+        options=options,
+    )
+
+    if choice in BACK_COMMANDS:
+        return
+    if choice == "exit":
+        raise KeyboardInterrupt
+
+    tool = tools_dict.get(choice)
+    if tool is None:
+        # Defensive: should not happen with a select prompt.
+        console.print(f"Command '{choice}' not found.", style="bold yellow")
+        return
+
     if hasattr(tool, "install") and not tool.installed():
-        tool.install()
+        if prompt.confirm(f"{choice} is not installed. Install now?", default=True):
+            with prompt.spinner(f"Installing {choice} ..."):
+                tool.install()
+
     try:
         response = tool.run()
         if response and response > 0 and response != 256:
             console.print(
-                f"{selected_tool} returned a non-zero exit code", style="bold red"
+                f"{choice} returned a non-zero exit code {response}", style="bold red"
             )
-            if hasattr(tool, "install") and confirm("Do you want to reinstall?"):
+            if hasattr(tool, "install") and prompt.confirm(
+                f"Do you want to reinstall {choice}?", default=False
+            ):
                 os.chdir(INSTALL_DIR)
                 shutil.rmtree(tool.full_path)
-                tool.install()
+                with prompt.spinner(f"Reinstalling {choice} ..."):
+                    tool.install()
     except KeyboardInterrupt:
         return
 
-    return input_wait()
+    prompt.text("Press [ENTER] to continue...", default="")
 
 
-def confirm(message: str = "Do you want to?") -> bool:
-    """
-    Prompt the user with a yes/no question and return True for 'yes' and False for 'no'.
+def confirm(message: str = "Do you want to?", default: bool = True) -> bool:
+    """Prompt the user with a yes/no question via the prompt layer.
 
     Args:
-        message (str): The message to display to the user.
+        message: Question shown to the user.
+        default: Value assumed when the user submits empty input.
 
     Returns:
-        bool: True if the user confirms with 'y', False otherwise.
+        ``True`` for yes, ``False`` for no.
     """
-    while True:
-        response = input(f"{message} (y/n): ").strip().lower()
-        if response in {'y', 'n'}:
-            return response == 'y'
-        print("Invalid input. Please enter 'y' or 'n'.")
+    return _prompt().confirm(message, default=default)
+
+
+def input_wait():
+    """Wait for the user to press ENTER (falls back gracefully)."""
+    _prompt().text("Press [ENTER] to continue...", default="")
+
+
+__all__ = [
+    "BACK_COMMANDS",
+    "CommandCompleter",
+    "confirm",
+    "format_tools",
+    "input_wait",
+    "module_name",
+    "prompt",
+    "prompt_prefix",
+    "set_readline",
+    "tools_cli",
+]

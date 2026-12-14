@@ -23,9 +23,9 @@ from cybersf.core.menu import (
     clear_screen,
     format_tools,
     module_name,
-    prompt,
     set_readline,
 )
+from cybersf.core.prompt import get_prompt
 
 # Config
 config = get_config()
@@ -115,11 +115,11 @@ def print_menu_items():
 
 
 def agreement():
+    prompt = get_prompt()
     while not config.getboolean("cybersf", "agreement"):
         clear_screen()
         console.print(TERMS, style="bold yellow")
-        agree = input("You must agree to our terms and conditions first (Y/n) ").strip().lower()
-        if not agree or agree[0] == "y":
+        if prompt.confirm("You must agree to our terms and conditions first", default=True):
             config.set("cybersf", "agreement", "true")
 
 
@@ -134,26 +134,24 @@ def mainloop() -> None:
     Main loop for the CLI application. Displays the menu, processes user input,
     and executes the corresponding command.
     """
+    prompt = get_prompt()
     agreement()
     console.print(choice(BANNERS), style="red", highlight=False)
     print_menu_items()
-    selected_command = input(prompt()).strip()
 
-    if not selected_command or selected_command not in commands:
-        console.print("Invalid Command", style="bold yellow")
-        return
+    selection = prompt.select("Choose an option", options=commands)
 
-    if selected_command in BUILTIN_FUNCTIONS:
-        func = BUILTIN_FUNCTIONS.get(selected_command)
+    if selection in BUILTIN_FUNCTIONS:
+        func = BUILTIN_FUNCTIONS.get(selection)
         if func:
             func()
         return
 
     try:
-        func = items[selected_command].cli
+        func = items[selection].cli
         func()
     except KeyError:
-        console.print(f"Command '{selected_command}' not found.", style="bold yellow")
+        console.print(f"Command '{selection}' not found.", style="bold yellow")
     except Exception as error:
         console.print(f"An error occurred: {str(error)}", style="bold red")
         console.print_exception()
