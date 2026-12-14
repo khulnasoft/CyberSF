@@ -118,8 +118,8 @@ def agreement():
     while not config.getboolean("cybersf", "agreement"):
         clear_screen()
         console.print(TERMS, style="bold yellow")
-        agree = input("You must agree to our terms and conditions first (Y/n) ")
-        if agree.lower()[0] == "y":
+        agree = input("You must agree to our terms and conditions first (Y/n) ").strip().lower()
+        if not agree or agree[0] == "y":
             config.set("cybersf", "agreement", "true")
 
 
