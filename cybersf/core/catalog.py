@@ -13,7 +13,8 @@ from rich.table import Table
 
 from cybersf.console import console
 from cybersf.core.config import INSTALL_DIR
-from cybersf.core.menu import BACK_COMMANDS, prompt, set_readline
+from cybersf.core.menu import BACK_COMMANDS, set_readline
+from cybersf.core.prompt import get_prompt
 
 CATALOG_FILENAME = "tools_catalog.curated.json"
 DEFAULT_STATUS = "active"
@@ -220,7 +221,8 @@ def cli() -> None:
             "Commands: /query <text>, /category <name>, /status <name|all>, /reset, back, exit"
         )
 
-        raw = input(prompt("catalog")).strip()
+        p = get_prompt()
+        raw = p.text("Search or command", default="").strip()
         if raw in BACK_COMMANDS:
             return
         if raw == "exit":

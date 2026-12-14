@@ -37,6 +37,8 @@ import sys
 from pathlib import Path
 from typing import Final, Optional
 
+from cybersf.core.prompt import get_prompt
+
 # This module lives inside the ``cybersf`` package, so the repository root is
 # the parent of the package directory and the package directory is this
 # module's own directory.
@@ -310,17 +312,7 @@ def register_in_cli(category_dir: Path, module: str) -> str:
 
 def _prompt(prompt_text: str, default: str = "") -> str:
     """Prompt the user for input, returning ``default`` for an empty answer."""
-    full = f"{prompt_text}" + (f" [{default}]" if default else "") + ": "
-    while True:
-        try:
-            value = input(full).strip()
-        except (EOFError, KeyboardInterrupt):
-            print()
-            sys.exit(130)
-        if value:
-            return value
-        if default:
-            return default
+    return get_prompt().text(prompt_text, default=default)
 
 
 def _prompt_required(prompt_text: str) -> str:
@@ -392,12 +384,9 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     if tool_file.exists() and not args.force:
         if sys.stdin.isatty():
-            answer = (
-                input(f"{tool_file} already exists. Overwrite? (y/n): ")
-                .strip()
-                .lower()
-            )
-            if answer != "y":
+            if not get_prompt().confirm(
+                f"{tool_file} already exists. Overwrite?", default=False
+            ):
                 print("Aborted.")
                 return 1
         else:
