@@ -43,6 +43,6 @@ jobs:
       - name: Validate deep-curated tools catalog
         run: python scripts/validate_tools_catalog.py --input cybersf/data/tools_catalog.deep.json
       - name: Install runtime dependencies
-        run: pip install -r requirements.txt
+        run: pip install -e .
       - name: Test catalog browser
         run: python -m unittest tests.test_catalog tests.test_deep_catalog tests.test_catalog_cli -v
