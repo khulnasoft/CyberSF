@@ -1,6 +1,14 @@
 import os
+from typing import Optional
 
+from cybersf.core.prompt import get_prompt
 from cybersf.core.repo import GitHubRepo
+
+
+def _validate_hash(value: str) -> Optional[str]:
+    if not value:
+        return "Hash is required"
+    return None
 
 
 class HashBusterRepo(GitHubRepo):
@@ -13,7 +21,8 @@ class HashBusterRepo(GitHubRepo):
 
     def run(self):
         os.chdir(self.full_path)
-        user_hash = input("\nEnter a hash: ").strip()
+        prompt = get_prompt()
+        user_hash = prompt.text("Enter a hash", validator=_validate_hash)
         return os.system(f"python3 hash.py -s {user_hash}")
 
 

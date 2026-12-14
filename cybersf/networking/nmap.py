@@ -1,8 +1,9 @@
 import os
 from shutil import which
+from typing import Optional
 
 from cybersf.core.hosts import InvalidHost, add_host, get_hosts
-from cybersf.core.menu import set_readline
+from cybersf.core.prompt import get_prompt
 from cybersf.core.repo import GitHubRepo
 
 premade_args = {
@@ -21,6 +22,12 @@ premade_args = {
     "heartbleed_test": "-sV -p 443 --script=ssl-heartbleed {host}",
     "slowloris": "-max-parallelism 800 -Pn --script http-slowloris --script-args http-slowloris.runforever=true {host}",
 }
+
+
+def _validate_host(value: str) -> Optional[str]:
+    if not value:
+        return "Host is required"
+    return None
 
 
 class NmapRepo(GitHubRepo):
@@ -42,23 +49,23 @@ class NmapRepo(GitHubRepo):
         super().install(clone=False)
 
     def run(self):
+        prompt = get_prompt()
         hosts = get_hosts()
-        set_readline(hosts)
-        host = input("\nEnter a host: ").strip()
+        host = prompt.text("Enter a host", validator=_validate_host)
         if not host:
             raise InvalidHost
         if host not in hosts:
             add_host(host)
+
         longest_key = max(len(key) for key in premade_args) + 2
         print("\nName".ljust(longest_key) + " | Args")
         for name, args in premade_args.items():
             print(f"{name.ljust(longest_key)}: {args.format(host=host)}")
-        set_readline(premade_args.keys())
-        selected = input("\nMake a selection: ")
-        if selected and selected in premade_args:
-            args = premade_args.get(selected).format(host=host)
-            return os.system(f"nmap {args}")
-        return self.run()
+
+        scan_names = list(premade_args.keys())
+        selected = prompt.select("Select a scan type", options=scan_names)
+        args = premade_args.get(selected).format(host=host)
+        return os.system(f"nmap {args}")
 
 
 nmap = NmapRepo()

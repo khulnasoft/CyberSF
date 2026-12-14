@@ -1,7 +1,16 @@
 import os
+from typing import Optional
 
-from cybersf.core.menu import confirm
+from cybersf.core.prompt import get_prompt
 from cybersf.core.repo import GitHubRepo
+
+
+def _validate_url(value: str) -> Optional[str]:
+    if not value:
+        return "URL is required"
+    if not value.startswith(("http://", "https://")):
+        return "Invalid URL: must start with http:// or https://"
+    return None
 
 
 class SqlmapRepo(GitHubRepo):
@@ -14,11 +23,12 @@ class SqlmapRepo(GitHubRepo):
 
     def run(self):
         os.chdir(self.full_path)
-        user_url = input("\nEnter a url to scan: ").strip()
+        prompt = get_prompt()
+        user_url = prompt.text("Enter a URL to scan", validator=_validate_url)
         user_args = ""
-        if confirm("\nDo you want to add any extra args?"):
+        if prompt.confirm("Do you want to add any extra args?", default=False):
             os.system("python3 sqlmap.py --help")
-            user_args = input("\nEnter any extra args: ").strip()
+            user_args = prompt.text("Enter any extra args", default="")
         return os.system(f"python3 sqlmap.py -u {user_url} {user_args}")
 
 

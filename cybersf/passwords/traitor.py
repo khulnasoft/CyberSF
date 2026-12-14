@@ -1,7 +1,7 @@
 import os
 from shutil import which
 
-from cybersf.core.menu import set_readline
+from cybersf.core.prompt import get_prompt
 from cybersf.core.repo import GitHubRepo
 
 premade_args = {"any": "-a"}
@@ -39,20 +39,21 @@ class TraitorRepo(GitHubRepo):
         return super().install(no_confirm, clone)
 
     def run(self) -> int:
+        prompt = get_prompt()
         longest_key = max(len(key) for key in premade_args) + 2
         print("\nName".ljust(longest_key) + " | Args")
         for name, args in premade_args.items():
             print(f"{name.ljust(longest_key)}: {args.format()}")
-        set_readline(premade_args.keys())
-        selected = input("\nMake a selection: ")
-        if selected and selected in premade_args:
+
+        options = list(premade_args.keys()) + ["custom"]
+        selected = prompt.select("Make a selection", options=options)
+        if selected == "custom":
+            custom = prompt.text("Enter a specific exploit")
+            return os.system(f"{self.full_path}/{self.name} -e {custom}")
+        if selected in premade_args:
             return os.system(
                 f"{self.full_path}/{self.name} {premade_args.get(selected)}"
             )
-        if (
-            selected and selected not in premade_args
-        ):  # allow passing custom specific exploits
-            return os.system(f"{self.full_path}/{self.name} -e {selected}")
         return self.run()
 
 
