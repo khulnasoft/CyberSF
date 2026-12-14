@@ -1,8 +1,15 @@
 import os
+from typing import Optional
 
 from cybersf.core.config import INSTALL_DIR
-from cybersf.core.menu import set_readline
+from cybersf.core.prompt import get_prompt
 from cybersf.core.repo import GitHubRepo
+
+
+def _validate_domains(value: str) -> Optional[str]:
+    if not value:
+        return "At least one domain is required"
+    return None
 
 
 class S3scannerRepo(GitHubRepo):
@@ -15,8 +22,8 @@ class S3scannerRepo(GitHubRepo):
 
     def run(self):
         os.chdir(self.full_path)
-        set_readline([])
-        user_domains = input("\nEnter one or more domains: ").strip()
+        prompt = get_prompt()
+        user_domains = prompt.text("Enter one or more domains", validator=_validate_domains)
         txt_path = os.path.join(INSTALL_DIR, "s3_domains.txt")
         with open(txt_path, "w", encoding="utf-8") as domains_file:
             for domain in user_domains.split():

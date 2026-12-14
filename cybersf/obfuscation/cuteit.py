@@ -1,6 +1,14 @@
 import os
+from typing import Optional
 
+from cybersf.core.prompt import get_prompt
 from cybersf.core.repo import GitHubRepo
+
+
+def _validate_ip(value: str) -> Optional[str]:
+    if not value:
+        return "IP is required"
+    return None
 
 
 class CuteitRepo(GitHubRepo):
@@ -13,7 +21,8 @@ class CuteitRepo(GitHubRepo):
 
     def run(self) -> int:
         os.chdir(self.full_path)
-        user_ip = input("\nEnter an IP: ").strip()
+        prompt = get_prompt()
+        user_ip = prompt.text("Enter an IP", validator=_validate_ip)
         if not user_ip:
             print("Invalid IP")
             return 1

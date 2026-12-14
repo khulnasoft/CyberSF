@@ -2,15 +2,35 @@ import os
 from abc import ABCMeta
 from base64 import b64decode
 from socket import gethostbyname
+from typing import Optional
 from webbrowser import open_new_tab
 
 from requests import get
 
 from cybersf.console import console
+from cybersf.core.prompt import get_prompt
 
 from .config import GITHUB_PATH, INSTALL_DIR
 from .hosts import add_host, get_hosts
 from .menu import set_readline, tools_cli
+
+
+def _validate_host(value: str) -> Optional[str]:
+    if not value:
+        return "Host is required"
+    if " " in value:
+        return "Host must not contain spaces"
+    return None
+
+
+def _validate_base64(value: str) -> Optional[str]:
+    if not value:
+        return "Base64 string is required"
+    try:
+        b64decode(value)
+    except Exception:
+        return "Invalid base64 string"
+    return None
 
 
 class Utility(metaclass=ABCMeta):
@@ -31,7 +51,11 @@ class Host2IP(Utility):
     def run(self) -> None:
         hosts = get_hosts()
         set_readline(hosts)
-        user_host = input("\nEnter a host: ").strip()
+        prompt = get_prompt()
+        user_host = prompt.text(
+            "Enter a host",
+            validator=_validate_host,
+        )
         if user_host not in hosts:
             add_host(user_host)
         ip = gethostbyname(user_host)
@@ -43,7 +67,11 @@ class Base64Decode(Utility):
         super().__init__(description="Decodes base64")
 
     def run(self) -> None:
-        user_base64 = input("\nEnter base64: ").strip()
+        prompt = get_prompt()
+        user_base64 = prompt.text(
+            "Enter base64",
+            validator=_validate_base64,
+        )
         try:
             text = b64decode(user_base64)
             console.print(f"\nDecoded that is: {text}")

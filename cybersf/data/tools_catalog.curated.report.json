@@ -1,0 +1,58 @@
+{
+  "total": 371,
+  "status_counts": {
+    "active": 354,
+    "excluded": 4,
+    "duplicate": 1,
+    "review": 12
+  },
+  "active_by_category": {
+    "information_gathering": 70,
+    "exploitation": 53,
+    "vulnerability_scanning": 43,
+    "web_application": 39,
+    "wireless": 32,
+    "platform_termux": 29,
+    "password_attacks": 27,
+    "sniffing_spoofing": 18,
+    "forensics": 17,
+    "stress_testing_ddos": 12,
+    "system_package": 12,
+    "maintaining_access": 10,
+    "runtime": 10,
+    "remote_access": 7,
+    "mobile_security": 5,
+    "social_engineering": 5,
+    "privacy_anonymization": 4,
+    "network_scanning": 4,
+    "post_exploitation": 1
+  },
+  "excluded_ids": [
+    "Email-Spammer",
+    "LITESPAM",
+    "Spammer-Email",
+    "Spammer-Grab"
+  ],
+  "duplicate_ids": [
+    "SET"
+  ],
+  "review_ids": [
+    "Umbrella",
+    "Vegile",
+    "WP-plugin-scanner",
+    "WebScarab",
+    "WhatWeb",
+    "WiFi-Pumpkin",
+    "WifiBruteCrack",
+    "XPL-SEARCH",
+    "admin-panel-finder",
+    "airgeddon",
+    "arch-linux",
+    "metasploit-framework"
+  ],
+  "notes": [
+    "status=duplicate entries are retained for traceability but should be skipped by consumers.",
+    "status=excluded entries are high-risk/abuse tooling; do not surface in the framework.",
+    "status=review entries need a human decision before integration."
+  ]
+}

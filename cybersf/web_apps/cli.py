@@ -4,7 +4,9 @@ from cybersf.core.menu import tools_cli
 from .photon import photon
 from .xsstrike import xsstrike
 
-__tools__ = [xsstrike, photon]
+from .crawlbox import crawlbox
+__tools__ = [xsstrike, photon, crawlbox]
+
 
 
 def cli():

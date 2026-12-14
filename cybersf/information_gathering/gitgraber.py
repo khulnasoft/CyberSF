@@ -1,7 +1,14 @@
 import os
+from typing import Optional
 
-from cybersf.core.menu import confirm, set_readline
+from cybersf.core.prompt import get_prompt
 from cybersf.core.repo import GitHubRepo
+
+
+def _validate_query(value: str) -> Optional[str]:
+    if not value:
+        return "Search query is required"
+    return None
 
 
 class GitgraberRepo(GitHubRepo):
@@ -15,25 +22,19 @@ class GitgraberRepo(GitHubRepo):
     def run(self):
         os.chdir(self.full_path)
         wordlists_path = os.path.join(self.full_path, "wordlists")
-        set_readline([])
-        user_query = input("\nEnter a search query: ").strip()
-        set_readline(
-            [
-                f
-                for f in os.listdir(os.path.join(self.full_path, "wordlists"))
-                if os.path.isfile(
-                    os.path.join(os.path.join(self.full_path, "wordlists"), f)
-                )
-            ]
+        prompt = get_prompt()
+        user_query = prompt.text("Enter a search query", validator=_validate_query)
+        keyword_files = [
+            f
+            for f in os.listdir(wordlists_path)
+            if os.path.isfile(os.path.join(wordlists_path, f))
+        ]
+        user_keywords = prompt.text(
+            "Enter a keywords path", default="keywords.txt"
         )
-        user_keywords = input(
-            "\nEnter a keywords path [default=keywords.txt]: "
-        ).strip()
-        if not user_keywords:
-            user_keywords = "keywords.txt"
         keywords_path = os.path.join(wordlists_path, user_keywords)
-        if confirm("\nDo you want to add a GitHub token?"):
-            github_token = input("\nEnter a GitHub token: ").strip()
+        if prompt.confirm("Do you want to add a GitHub token?", default=False):
+            github_token = prompt.text("Enter a GitHub token", password=True)
             os.environ["GITHUB_TOKENS"] = f"['{github_token}']"
         return os.system(f"python3 gitGraber.py -k {keywords_path} -q {user_query}")
 

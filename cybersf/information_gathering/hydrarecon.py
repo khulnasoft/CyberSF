@@ -1,7 +1,7 @@
 import os
 
 from cybersf.core.config import INSTALL_DIR
-from cybersf.core.menu import confirm, set_readline
+from cybersf.core.prompt import get_prompt
 from cybersf.core.repo import GitHubRepo
 
 
@@ -15,10 +15,10 @@ class HydrareconRepo(GitHubRepo):
 
     def run(self):
         os.chdir(self.full_path)
-        set_readline([])
-        user_domain = input("\nEnter a domain to scan: ").strip()
+        prompt = get_prompt()
+        user_domain = prompt.text("Enter a domain to scan")
         arg = "--basic"
-        if confirm("\nDo you want to crawl? [default=No]"):
+        if prompt.confirm("Do you want to crawl?", default=False):
             arg = "--crawl"
         return os.system(
             f"python3 hydrarecon.py -d {user_domain} -o {INSTALL_DIR} {arg}"

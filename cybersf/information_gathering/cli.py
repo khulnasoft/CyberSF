@@ -12,7 +12,9 @@ from .reconspider import reconspider
 from .secretfinder import secretfinder
 from .rang3r import rang3r
 
-__tools__ = [sqlmap, striker, sublist3r, sherlock, s3scanner, gitgraber, hydrarecon, reconspider, secretfinder, rang3r]
+from .cmsmap import cmsmap
+__tools__ = [sqlmap, striker, sublist3r, sherlock, s3scanner, gitgraber, hydrarecon, reconspider, secretfinder, rang3r, cmsmap]
+
 
 
 def cli():

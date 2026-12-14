@@ -1,0 +1,99 @@
+{
+  "total": 371,
+  "missing_version_count": 239,
+  "placeholder_package_manager_count": 24,
+  "null_dependency_count": 2,
+  "kind_counts": {
+    "tool": 349,
+    "system_package": 11,
+    "platform_bootstrap": 1,
+    "runtime": 10
+  },
+  "install_type_counts": {
+    "git": 345,
+    "system": 24,
+    "curl": 2
+  },
+  "canonical_category_counts": {
+    "information_gathering": 71,
+    "exploitation": 55,
+    "web_application": 44,
+    "vulnerability_scanning": 43,
+    "wireless": 35,
+    "platform_termux": 31,
+    "password_attacks": 28,
+    "sniffing_spoofing": 21,
+    "forensics": 17,
+    "stress_testing_ddos": 12,
+    "system_package": 12,
+    "maintaining_access": 10,
+    "misc_security": 10,
+    "runtime": 10,
+    "remote_access": 7,
+    "social_engineering": 6,
+    "mobile_security": 5,
+    "privacy_anonymization": 4,
+    "network_scanning": 4,
+    "post_exploitation": 1
+  },
+  "flag_counts": {
+    "missing_version": 239,
+    "placeholder_package_manager": 24,
+    "missing_url": 24,
+    "ambiguous_category": 10,
+    "abuse_risk_review": 4,
+    "curl_install_review": 2
+  },
+  "duplicate_url_groups": {
+    "https://github.com/trustedsec/social-engineer-toolkit": [
+      "SET",
+      "social-engineer-toolkit"
+    ]
+  },
+  "duplicate_package_name_groups": {
+    "social-engineer-toolkit": [
+      "SET",
+      "social-engineer-toolkit"
+    ],
+    "clang": [
+      "clang",
+      "c"
+    ]
+  },
+  "unmapped_categories": {},
+  "curl_install_entries": [
+    "arch-linux",
+    "metasploit-framework"
+  ],
+  "placeholder_entries": [
+    "aircrack-ng",
+    "apache2",
+    "c++",
+    "clang",
+    "curl",
+    "c",
+    "figlet",
+    "git",
+    "golang",
+    "gcc",
+    "hydra",
+    "nano",
+    "nginx",
+    "nmap",
+    "nodejs",
+    "perl",
+    "php",
+    "python",
+    "ruby",
+    "toilet",
+    "tor",
+    "w3m",
+    "wget",
+    "zip"
+  ],
+  "notes": [
+    "Categories are normalized via an explicit alias map; originals preserved in categories_original.",
+    "Dependencies are deduped and nulls removed; originals preserved in dependencies_original.",
+    "System/runtime/placeholder entries should not be treated as GitHubRepo-installable tools."
+  ]
+}
