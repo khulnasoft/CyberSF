@@ -244,6 +244,14 @@ def main():
             )
         catalog_cli()
     else:
+        if not sys.stdin.isatty():
+            console.print(
+                "Interactive mode requires a TTY. Use flags such as --info, "
+                "--suggest, --generate, or `catalog ...`, or pipe input.",
+                style="bold yellow",
+            )
+            parser.print_help()
+            sys.exit(2)
         interactive()
     return None
 
