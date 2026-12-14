@@ -2,6 +2,7 @@
 import argparse
 import platform
 import sys
+from pathlib import Path
 from random import choice
 
 from rich.columns import Columns
@@ -15,6 +16,8 @@ import cybersf.passwords
 import cybersf.redteam_tools
 import cybersf.web_apps
 from cybersf.console import console
+from cybersf.core.catalog import cli as catalog_cli
+from cybersf.core.catalog import run_noninteractive as catalog_run
 from cybersf.core.config import CONFIG_FILE, get_config, write_config
 from cybersf.core.menu import (
     clear_screen,
@@ -87,6 +90,7 @@ MENU_ITEMS = [
     cybersf.redteam_tools,
 ]
 BUILTIN_FUNCTIONS = {
+    "catalog": catalog_cli,
     "exit": lambda: exec("raise KeyboardInterrupt"),
 }
 items = {}
@@ -188,6 +192,34 @@ def main():
     parser = argparse.ArgumentParser(description="A Penetration Testing Framework")
     parser.add_argument("-i", "--info", action="store_true", help="gets cybersf info")
     parser.add_argument("-s", "--suggest", action="store_true", help="suggest a tool")
+    parser.add_argument(
+        "-g",
+        "--generate",
+        action="store_true",
+        help="scaffold a new cybersf tool wrapper (see also `python -m cybersf.generate`)",
+    )
+    subparsers = parser.add_subparsers(dest="command")
+    catalog_parser = subparsers.add_parser(
+        "catalog", help="browse the read-only tool catalog"
+    )
+    catalog_parser.add_argument(
+        "--query", help="filter by name, id, package, category, or notes"
+    )
+    catalog_parser.add_argument("--category", help="filter by canonical category")
+    catalog_parser.add_argument(
+        "--status",
+        choices=("active", "review", "duplicate", "excluded", "all"),
+        help="filter by curation status (default: active)",
+    )
+    catalog_parser.add_argument(
+        "--limit", type=int, help="maximum number of results (default: all)"
+    )
+    catalog_parser.add_argument(
+        "--format",
+        choices=("table", "json", "ids", "names"),
+        help="output format (default: table)",
+    )
+    catalog_parser.add_argument("--catalog", help="path to an alternate catalog JSON")
 
     args = parser.parse_args()
 
@@ -195,9 +227,28 @@ def main():
         info()
     elif args.suggest:
         cybersf.core.utilities.suggest_tool()
+    elif args.generate:
+        from cybersf.generate import main as generate_main
+
+        # ``cybersf --generate`` opens the interactive generator. For
+        # non-interactive scaffolding use ``python -m cybersf.generate --item ...``.
+        return generate_main(argv=[])
+    elif args.command == "catalog":
+        filters = ("query", "category", "status", "limit", "format", "catalog")
+        if any(getattr(args, name) is not None for name in filters):
+            return catalog_run(
+                query=args.query or "",
+                category=args.category,
+                status=args.status or "active",
+                output_format=args.format or "table",
+                limit=args.limit,
+                catalog_file=Path(args.catalog) if args.catalog else None,
+            )
+        catalog_cli()
     else:
         interactive()
+    return None
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

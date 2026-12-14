@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "source": "GitHub REST API (api.github.com/repos/<owner>/<repo> and /releases/latest)",
+    "verified_at": "2026-12-14",
+    "scope": "Targeted verification of variant/duplicate pairs and their release metadata; not a full audit of all catalog entries.",
+    "stale_after_days": 1095
+  },
+  "derv82/wifite": {
+    "full_name": "derv82/wifite",
+    "description": null,
+    "license": null,
+    "archived": false,
+    "pushed_at": "2022-09-08T16:32:44Z",
+    "stargazers_count": 3686,
+    "latest_release": null
+  },
+  "derv82/wifite2": {
+    "full_name": "derv82/wifite2",
+    "description": "Rewrite of the popular wireless network auditor, wifite",
+    "license": "GPL-2.0",
+    "archived": false,
+    "pushed_at": "2026-08-05T17:30:50Z",
+    "stargazers_count": 8309,
+    "latest_release": "2.2.5"
+  },
+  "chrizator/netattack": {
+    "full_name": "chrizator/netattack",
+    "description": "A simple python script to scan and attack wireless networks.",
+    "license": "MIT",
+    "archived": false,
+    "pushed_at": "2017-05-03T21:48:52Z",
+    "stargazers_count": 225,
+    "latest_release": null
+  },
+  "chrizator/netattack2": {
+    "full_name": "chrizator/netattack2",
+    "description": "An advanced network scan and attack script based on GUI. 2nd version of no-GUI netattack.",
+    "license": "MIT",
+    "archived": false,
+    "pushed_at": "2018-01-31T19:44:00Z",
+    "stargazers_count": 462,
+    "latest_release": "1.0"
+  }
+}

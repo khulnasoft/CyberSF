@@ -1,0 +1,48 @@
+name: tools-catalog
+
+on:
+  push:
+    paths:
+      - 'cybersf/data/**'
+      - 'scripts/normalize_tools_catalog.py'
+      - 'scripts/curate_tools_catalog.py'
+      - 'scripts/deep_curate_tools_catalog.py'
+      - 'scripts/validate_tools_catalog.py'
+      - 'cybersf/core/catalog.py'
+      - 'cybersf/__main__.py'
+      - 'tests/test_catalog.py'
+      - 'tests/test_deep_catalog.py'
+      - 'tests/test_catalog_cli.py'
+      - '.github/workflows/tools-catalog.yml'
+  pull_request:
+    paths:
+      - 'cybersf/data/**'
+      - 'scripts/normalize_tools_catalog.py'
+      - 'scripts/curate_tools_catalog.py'
+      - 'scripts/deep_curate_tools_catalog.py'
+      - 'scripts/validate_tools_catalog.py'
+      - 'cybersf/core/catalog.py'
+      - 'cybersf/__main__.py'
+      - 'tests/test_catalog.py'
+      - 'tests/test_deep_catalog.py'
+      - 'tests/test_catalog_cli.py'
+      - '.github/workflows/tools-catalog.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate normalized tools catalog
+        run: python scripts/validate_tools_catalog.py --input cybersf/data/tools_catalog.json
+      - name: Validate curated tools catalog
+        run: python scripts/validate_tools_catalog.py --input cybersf/data/tools_catalog.curated.json
+      - name: Validate deep-curated tools catalog
+        run: python scripts/validate_tools_catalog.py --input cybersf/data/tools_catalog.deep.json
+      - name: Install runtime dependencies
+        run: pip install -r requirements.txt
+      - name: Test catalog browser
+        run: python -m unittest tests.test_catalog tests.test_deep_catalog tests.test_catalog_cli -v

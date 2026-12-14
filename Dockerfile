@@ -18,7 +18,11 @@ ENV PYTHONUNBUFFERED=1 \
 COPY . /cybersf
 WORKDIR /cybersf
 
-RUN apk add --update --no-cache git nmap && pip install -e .
+RUN apk add --update --no-cache git nmap curl && \
+    curl -LsSf https://astral.sh/uv/install.sh | sh && \
+    uv sync --frozen --no-group dev --system
+
+ENV PATH="/usr/local/bin:$PATH"
 
 CMD ["--info"]
 ENTRYPOINT ["cybersf"]

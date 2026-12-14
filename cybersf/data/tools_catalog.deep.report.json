@@ -1,0 +1,48 @@
+{
+  "total": 371,
+  "verified_repo_count": 4,
+  "matched_ids": [
+    "netattack2",
+    "netattack",
+    "wifite2",
+    "wifite"
+  ],
+  "versions_filled": {
+    "netattack2": "1.0",
+    "wifite2": "2.2.5"
+  },
+  "stale_ids": [
+    "netattack2",
+    "netattack",
+    "wifite"
+  ],
+  "superseded_ids": [
+    "netattack",
+    "wifite"
+  ],
+  "status_counts": {
+    "active": 352,
+    "excluded": 4,
+    "duplicate": 1,
+    "review": 14
+  },
+  "flag_counts": {
+    "missing_version": 237,
+    "placeholder_package_manager": 24,
+    "missing_url": 24,
+    "ambiguous_category": 10,
+    "abuse_risk_review": 4,
+    "verified_repo": 4,
+    "stale": 3,
+    "curl_install_review": 2,
+    "version_verified": 2,
+    "superseded": 2
+  },
+  "verified_at": "2026-12-14",
+  "stale_after_days": 1095,
+  "notes": [
+    "Metadata covers only the targeted repos in github_repo_metadata.json.",
+    "version values filled from GitHub latest release are marked version_source=github_release.",
+    "stale means last push older than stale_after_days as of verified_at."
+  ]
+}
